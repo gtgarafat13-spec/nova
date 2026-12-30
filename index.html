@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<title>Nova</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #03090c;
+    overflow: hidden;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  /* ===== NOVA BRAND + SANTA HAT ===== */
+  .nova-brand {
+    position: fixed;
+    left: 16px;
+    top: 20px;
+    z-index: 90;
+    pointer-events: none;
+  }
+
+  .nb-text {
+    display: inline-block;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    line-height: 1;
+    background: linear-gradient(180deg, #ffffff 0%, #8ff5ff 55%, #3ee9ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    filter: drop-shadow(0 0 8px rgba(62,233,255,0.9))
+            drop-shadow(0 0 18px rgba(62,233,255,0.45));
+  }
+
+  .santa-hat {
+    position: absolute;
+    top: -13px;
+    left: -2px;
+    width: 22px;
+    height: auto;
+    pointer-events: none;
+    transform: rotate(-4deg);
+    transform-origin: center bottom;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.35));
+  }
+
+  /* ===== ICE LOGO ===== */
+  .ice-logo {
+    position: fixed;
+    right: 58px;
+    top: 22px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03));
+    border: 1.5px solid rgba(255,255,255,0.65);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow:
+      0 0 10px rgba(62,233,255,0.22),
+      inset 0 0 8px rgba(255,255,255,0.16);
+    z-index: 200;
+    pointer-events: auto;
+    cursor: pointer;
+    opacity: 1;
+    transition: opacity 0.25s ease, transform 0.15s ease,
+                border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .ice-logo:active { transform: scale(0.94); }
+  .ice-logo.active {
+    border-color: rgba(255,255,255,0.95);
+    box-shadow:
+      0 0 14px rgba(200,245,255,0.6),
+      inset 0 0 10px rgba(255,255,255,0.28);
+  }
+  .ice-logo svg {
+    width: 18px;
+    height: 18px;
+    stroke: #ffffff;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  #snowLayer {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 500;
+    display: block;
+  }
+
+  /* ===== MENU BUTTON ===== */
+  .menu-box {
+    position: fixed;
+    right: 14px;
+    top: 22px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03));
+    border: 1.5px solid rgba(255,255,255,0.65);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow:
+      0 0 10px rgba(62,233,255,0.22),
+      inset 0 0 8px rgba(255,255,255,0.16);
+    z-index: 200;
+    cursor: pointer;
+    opacity: 1;
+    transition: opacity 0.25s ease;
+  }
+  .menu-box.hidden { opacity: 0; pointer-events: none; }
+  .menu-box svg {
+    width: 18px;
+    height: 18px;
+    stroke: #ffffff;
+    fill: none;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 3px rgba(62,233,255,0.9));
+  }
+
+  /* ===== MENU PANEL ===== */
+  .side-panel {
+    position: fixed;
+    right: 0;
+    top: 8px;
+    width: 78vw;
+    max-width: 520px;
+    height: 88vh;
+    max-height: 94vh;
+    transform: translate(100%, 0);
+    opacity: 0;
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.28s ease;
+    border-radius: 18px 0 0 18px;
+    background: linear-gradient(160deg, rgba(12, 48, 58, 0.92), rgba(5, 18, 24, 0.95));
+    border: 1.5px solid rgba(120, 240, 255, 0.55);
+    border-right: none;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow:
+      -8px 0 28px rgba(0, 0, 0, 0.65),
+      0 0 18px rgba(62, 233, 255, 0.28),
+      inset 0 0 18px rgba(62, 233, 255, 0.12);
+    z-index: 100;
+    padding: 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+  }
+  .side-panel.open { transform: translate(0, 0); opacity: 1; }
+
+  .panel-title {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: #d8fcff;
+    text-shadow: 0 0 8px rgba(62,233,255,0.65);
+    border-bottom: 1px solid rgba(120,240,255,0.25);
+    padding-bottom: 12px;
+  }
+
+  .panel-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(120, 240, 255, 0.18);
+    color: #d6f6fa;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    box-shadow: inset 0 0 8px rgba(62,233,255,0.06);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+  }
+  .panel-item:active {
+    background: rgba(62, 233, 255, 0.14);
+    border-color: rgba(120, 240, 255, 0.55);
+    transform: scale(0.98);
+  }
+  .panel-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #3ee9ff;
+    box-shadow: 0 0 8px #3ee9ff;
+    flex-shrink: 0;
+  }
+
+  .panel-logo {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .panel-logo svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .api-logo svg {
+    stroke: #8ff5ff;
+    filter: drop-shadow(0 0 5px rgba(62,233,255,0.9));
+  }
+  .notif-logo svg {
+    stroke: #ffd89e;
+    filter: drop-shadow(0 0 5px rgba(255,179,71,0.9));
+  }
+  .voice-logo svg {
+    stroke: #ffd89e;
+    filter: drop-shadow(0 0 5px rgba(255,179,71,0.9));
+  }
+  .info-logo svg {
+    stroke: #8ff5ff;
+    filter: drop-shadow(0 0 5px rgba(62,233,255,0.9));
+  }
+
+  .panel-premium {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 7px;
+    border-radius: 999px;
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #fff3cf;
+    background: linear-gradient(90deg, rgba(255,179,71,0.28), rgba(255,215,130,0.12));
+    border: 1px solid rgba(255,200,120,0.75);
+    box-shadow: 0 0 8px rgba(255,179,71,0.35);
+    text-shadow: 0 0 6px rgba(255,200,120,0.8);
+    flex-shrink: 0;
+  }
+
+  .panel-ver {
+    margin-left: auto;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    color: #8ff5ff;
+    text-shadow: 0 0 8px rgba(62,233,255,0.75);
+    flex-shrink: 0;
+  }
+
+  /* ===== HOME CARDS ===== */
+  .menu {
+    position: fixed;
+    left: 14px;
+    top: 85px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 30;
+  }
+  .card {
+    position: relative;
+    width: 104px;
+    height: 46px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    padding: 0 6px 0 5px;
+    border: 1.5px solid;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .icon-box {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid;
+    flex-shrink: 0;
+  }
+  .icon-box svg {
+    width: 18px;
+    height: 18px;
+    stroke: #ffffff;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 4px rgba(255,255,255,0.85));
+  }
+  .label {
+    margin-left: 5px;
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    color: #eef9fb;
+    text-shadow: 0 0 6px rgba(255,255,255,0.4);
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .star {
+    width: 9px;
+    height: 9px;
+    fill: #ffffff;
+    opacity: 0.95;
+    filter: drop-shadow(0 0 4px rgba(255,255,255,0.9));
+    flex-shrink: 0;
+  }
+  .card::after {
+    content: "";
+    position: absolute;
+    right: -5px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 5px;
+    height: 16px;
+    border-radius: 3px;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 48%;
+    border-radius: 14px 0 0 14px;
+    pointer-events: none;
+  }
+
+  .connectors {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 15;
+  }
+  .line {
+    fill: none;
+    stroke-width: 4.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .line-cyan   { stroke: #8ff5ff; filter: drop-shadow(0 0 3px #3ee9ff) drop-shadow(0 0 8px #3ee9ff); }
+  .line-gold   { stroke: #ffd89e; filter: drop-shadow(0 0 3px #ffb347) drop-shadow(0 0 8px #ffb347); }
+  .line-purple { stroke: #e0c8ff; filter: drop-shadow(0 0 3px #b06bff) drop-shadow(0 0 8px #b06bff); }
+  .line-red    { stroke: #ffb3b3; filter: drop-shadow(0 0 3px #ff3b3b) drop-shadow(0 0 8px #ff3b3b); }
+
+  .orbit-svg {
+    position: fixed;
+    left: 185px;
+    top: 117px;
+    width: 150px;
+    height: 150px;
+    overflow: visible;
+    pointer-events: none;
+    z-index: 18;
+  }
+  .orbit-ring {
+    fill: none;
+    stroke-linecap: round;
+    transform-origin: 75px 75px;
+    -webkit-transform-origin: 75px 75px;
+  }
+  .ring-single {
+    stroke: #ffffff;
+    stroke-width: 4;
+    stroke-dasharray: 85 55;
+    filter: drop-shadow(0 0 3px #8ff5ff) drop-shadow(0 0 8px rgba(62,233,255,0.9));
+    animation: spinCW 14s linear infinite;
+  }
+  @keyframes spinCW {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  /* ===== BIG CIRCLE ===== */
+  .big-circle {
+    position: fixed;
+    left: 185px;
+    top: 117px;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 32%,
+                  #0d3a4a 0%, #041820 55%, #010a0d 100%);
+    border: 2.5px solid rgba(200, 250, 255, 0.9);
+    box-shadow:
+      0 0 28px #3ee9ff,
+      0 0 60px rgba(62, 233, 255, 0.78),
+      inset 0 0 18px rgba(62, 233, 255, 0.25),
+      inset 0 -12px 24px rgba(0, 60, 75, 0.4);
+    overflow: hidden;
+    z-index: 20;
+    cursor: pointer;
+    transition: box-shadow 0.4s ease, border-color 0.4s ease;
+  }
+  .big-circle.voice-on {
+    border-color: rgba(200, 250, 255, 1);
+    box-shadow:
+      0 0 40px #3ee9ff,
+      0 0 100px rgba(62, 233, 255, 0.95),
+      inset 0 0 24px rgba(62, 233, 255, 0.55),
+      inset 0 -12px 24px rgba(0, 60, 75, 0.4);
+  }
+  #aurora {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+    display: block;
+  }
+
+  .memory {
+    background: linear-gradient(90deg, rgba(18, 110, 128, 0.55), rgba(8, 28, 36, 0.80));
+    border-color: rgba(75, 230, 250, 0.72);
+    box-shadow: 0 0 15px rgba(0, 215, 240, 0.34), inset 0 0 10px rgba(0, 220, 245, 0.18);
+  }
+  .memory::before { background: linear-gradient(90deg, rgba(55, 225, 245, 0.26), transparent); }
+  .memory .icon-box {
+    background: rgba(40, 190, 210, 0.26);
+    border-color: rgba(100, 238, 255, 0.80);
+    box-shadow: 0 0 9px rgba(0, 220, 245, 0.45);
+  }
+  .memory::after {
+    background: #3ee9ff;
+    box-shadow: 0 0 8px #3ee9ff, 0 0 16px rgba(62,233,255,0.85);
+  }
+
+  .skills {
+    background: linear-gradient(90deg, rgba(108, 78, 34, 0.58), rgba(36, 26, 12, 0.82));
+    border-color: rgba(228, 178, 108, 0.72);
+    box-shadow: 0 0 15px rgba(235, 165, 65, 0.32), inset 0 0 10px rgba(235, 165, 65, 0.18);
+  }
+  .skills::before { background: linear-gradient(90deg, rgba(240, 180, 90, 0.24), transparent); }
+  .skills .icon-box {
+    background: rgba(188, 138, 64, 0.28);
+    border-color: rgba(242, 198, 128, 0.80);
+    box-shadow: 0 0 9px rgba(235, 165, 65, 0.42);
+  }
+  .skills::after {
+    background: #ffb347;
+    box-shadow: 0 0 8px #ffb347, 0 0 16px rgba(255,179,71,0.85);
+  }
+
+  .soul {
+    background: linear-gradient(90deg, rgba(108, 74, 198, 0.62), rgba(44, 28, 96, 0.84));
+    border-color: rgba(178, 140, 255, 0.80);
+    box-shadow: 0 0 17px rgba(150, 100, 255, 0.40), inset 0 0 11px rgba(160, 110, 255, 0.22);
+  }
+  .soul::before { background: linear-gradient(90deg, rgba(175, 130, 255, 0.28), transparent); }
+  .soul .icon-box {
+    background: rgba(148, 108, 248, 0.30);
+    border-color: rgba(202, 168, 255, 0.84);
+    box-shadow: 0 0 9px rgba(160, 110, 255, 0.50);
+  }
+  .soul::after {
+    background: #b06bff;
+    box-shadow: 0 0 8px #b06bff, 0 0 16px rgba(176,107,255,0.85);
+  }
+
+  .system {
+    background: linear-gradient(90deg, rgba(135, 20, 20, 0.60), rgba(45, 8, 8, 0.85));
+    border-color: rgba(255, 95, 95, 0.78);
+    box-shadow: 0 0 15px rgba(255, 50, 50, 0.36), inset 0 0 10px rgba(255, 60, 60, 0.20);
+  }
+  .system::before { background: linear-gradient(90deg, rgba(255, 80, 80, 0.28), transparent); }
+  .system .icon-box {
+    background: rgba(220, 50, 50, 0.30);
+    border-color: rgba(255, 130, 130, 0.85);
+    box-shadow: 0 0 9px rgba(255, 60, 60, 0.50);
+  }
+  .system::after {
+    background: #ff3b3b;
+    box-shadow: 0 0 8px #ff3b3b, 0 0 16px rgba(255, 59, 59, 0.90);
+  }
+
+  /* ===== REPLY BOX (AI Voice) — লুকানো ===== */
+  #reply {
+    display: none !important;
+    position: fixed;
+    left: 20px;
+    right: 20px;
+    bottom: 28px;
+    max-height: 34vh;
+    overflow-y: auto;
+    z-index: 25;
+    color: #eafcff;
+    text-align: center;
+    font-size: 15px;
+    line-height: 1.65;
+    font-weight: 500;
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: linear-gradient(160deg, rgba(10, 36, 44, 0.72), rgba(4, 14, 18, 0.82));
+    border: 1px solid rgba(120, 240, 255, 0.28);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 0 18px rgba(62,233,255,0.16), inset 0 0 12px rgba(62,233,255,0.08);
+    text-shadow: 0 0 8px rgba(62,233,255,0.35);
+    user-select: text;
+  }
+
+  /* ===== PAGE OVERLAYS (খালি) ===== */
+  .page-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    transform: translateX(100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.32s ease;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    background: #03090c;
+  }
+  .page-overlay.open {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .global-edge-hint {
+    position: fixed;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0 16px 16px 0;
+    background: linear-gradient(90deg, rgba(255,255,255,0.28), rgba(255,255,255,0));
+    color: #ffffff;
+    font-size: 24px;
+    font-weight: 800;
+    pointer-events: none;
+    z-index: 400;
+    text-shadow: 0 0 10px rgba(255,255,255,0.9);
+    opacity: 0;
+    transition: opacity 0.3s ease 0.25s;
+  }
+  body.page-open .global-edge-hint { opacity: 0.95; }
+
+  /* ===== স্লাইডিং মেনু ===== */
+  html, body { touch-action: pan-y; }
+  #homeStage {
+    position: fixed; inset: 0; z-index: 1;
+    background: #03090c;
+    transition: transform .3s cubic-bezier(.22,1,.36,1);
+  }
+  #homeStage.pushed { transform: translateX(calc(-1 * min(80vw, 420px))); }
+  #homeStage::after {
+    content: ""; position: absolute; inset: 0; z-index: 250;
+    background: #000; opacity: 0; pointer-events: none;
+    border-right: 1px solid rgba(120,240,255,.3);
+    transition: opacity .3s;
+  }
+  #homeStage.pushed::after { opacity: .55; pointer-events: auto; }
+
+  .menu-box { right: 14px; left: auto; }
+  .menu-box.hidden { opacity: 1; pointer-events: auto; }
+
+  .side-panel {
+    right: 0; left: auto; top: 0;
+    width: 80vw; max-width: 420px;
+    height: 100%; max-height: 100%;
+    border: none; border-radius: 0; box-shadow: none;
+    background: #03090c;
+    opacity: 1;
+    transform: translateX(100%);
+    transition: transform .3s cubic-bezier(.22,1,.36,1);
+  }
+  .side-panel.open { transform: translateX(0); }
+</style>
+</head>
+<body>
+
+  <!-- ===== NOVA BRAND + SANTA HAT ===== -->
+  <div class="nova-brand">
+    <span class="nb-text">NOVA</span>
+    <svg class="santa-hat" viewBox="0 0 64 52" aria-hidden="true">
+      <path d="M8 44 C8 24 20 10 38 10 C48 10 56 18 56 28 C56 38 46 44 36 44 Z" fill="#c62828"/>
+      <rect x="6" y="42" width="38" height="10" rx="5" fill="#ffffff"/>
+      <circle cx="56" cy="28" r="7" fill="#ffffff"/>
+    </svg>
+  </div>
+
+  <!-- ===== ICE LOGO ===== -->
+  <div class="ice-logo" id="iceBtn" role="button" tabindex="0" aria-label="Ice">
+    <svg viewBox="0 0 24 24">
+      <path d="M2 12h20"/>
+      <path d="M12 2v20"/>
+      <path d="m20 16-4-4 4-4"/>
+      <path d="m4 8 4 4-4 4"/>
+      <path d="m16 4-4 4-4-4"/>
+      <path d="m8 20 4-4 4 4"/>
+    </svg>
+  </div>
+
+  <!-- ===== MENU BUTTON ===== -->
+  <div class="menu-box" id="menuBtn" role="button" tabindex="0" aria-label="Menu" aria-expanded="false">
+    <svg viewBox="0 0 24 24">
+      <line x1="4" y1="7" x2="20" y2="7"/>
+      <line x1="4" y1="12" x2="20" y2="12"/>
+      <line x1="4" y1="17" x2="20" y2="17"/>
+    </svg>
+  </div>
+
+  <!-- ===== SIDE PANEL ===== -->
+  <div class="side-panel" id="sidePanel">
+    <div class="panel-title">NOVA MENU</div>
+
+    <a class="panel-item" href="#" data-page="page-dashboard"><span class="panel-dot"></span> Dashboard</a>
+
+    <a class="panel-item" href="#" data-page="page-neural">
+      <span class="panel-logo api-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <circle cx="7.5" cy="15.5" r="4.5"/>
+          <path d="M10.7 12.3 L20 3"/>
+          <path d="M15 8 L18 11"/>
+          <path d="M18 5 L21 8"/>
+        </svg>
+      </span>
+      API Key
+    </a>
+
+    <a class="panel-item" href="#" data-page="page-settings">
+      <span class="panel-logo notif-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+      </span>
+      Notification
+    </a>
+
+    <a class="panel-item" href="#" data-page="page-profile"><span class="panel-dot"></span> Profile</a>
+
+    <a class="panel-item" href="#" data-page="page-voice">
+      <span class="panel-logo voice-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <rect x="9" y="2" width="6" height="12" rx="3"/>
+          <path d="M5 10a7 7 0 0 0 14 0"/>
+          <line x1="12" y1="17" x2="12" y2="22"/>
+          <line x1="8" y1="22" x2="16" y2="22"/>
+        </svg>
+      </span>
+      Voice
+      <span class="panel-premium">PREMIUM</span>
+    </a>
+
+    <a class="panel-item" href="#" data-page="page-network"><span class="panel-dot"></span> Network</a>
+    <a class="panel-item" href="#" data-page="page-storage"><span class="panel-dot"></span> Storage</a>
+    <a class="panel-item" href="#" data-page="page-security"><span class="panel-dot"></span> Security</a>
+
+    <a class="panel-item" href="#" data-page="page-about">
+      <span class="panel-logo info-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9"/>
+          <line x1="12" y1="11" x2="12" y2="16"/>
+          <circle cx="12" cy="8" r="0.8" fill="currentColor" stroke="none"/>
+        </svg>
+      </span>
+      About
+      <span class="panel-ver">v3.1.0</span>
+    </a>
+  </div>
+
+  <!-- ===== CONNECTORS ===== -->
+  <svg class="connectors">
+    <path class="line line-cyan" />
+    <path class="line line-gold" />
+    <path class="line line-purple" />
+    <path class="line line-red" />
+  </svg>
+
+  <svg class="orbit-svg" viewBox="0 0 150 150">
+    <circle class="orbit-ring ring-single" cx="75" cy="75" r="88" />
+  </svg>
+
+  <div class="big-circle" id="voiceLogo" role="button" tabindex="0" aria-label="Voice"></div>
+
+  <div class="menu">
+    <div class="card memory">
+      <div class="icon-box">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="5.5" r="2.2"/>
+          <circle cx="6" cy="17" r="2.2"/>
+          <circle cx="18" cy="17" r="2.2"/>
+          <line x1="12" y1="7.7" x2="7" y2="15"/>
+          <line x1="12" y1="7.7" x2="17" y2="15"/>
+          <path d="M7.5 17.5 Q12 15 16.5 17.5"/>
+        </svg>
+      </div>
+      <span class="label">MEMORY</span>
+      <svg class="star" viewBox="0 0 24 24">
+        <path d="M12 1 L14.2 9.8 L23 12 L14.2 14.2 L12 23 L9.8 14.2 L1 12 L9.8 9.8 Z"/>
+      </svg>
+    </div>
+
+    <div class="card skills">
+      <div class="icon-box">
+        <svg viewBox="0 0 24 24">
+          <polygon points="13 2 5 13 11 13 10 22 19 10 13 10 13 2"/>
+        </svg>
+      </div>
+      <span class="label">SKILLS</span>
+      <svg class="star" viewBox="0 0 24 24">
+        <path d="M12 1 L14.2 9.8 L23 12 L14.2 14.2 L12 23 L9.8 14.2 L1 12 L9.8 9.8 Z"/>
+      </svg>
+    </div>
+
+    <div class="card soul">
+      <div class="icon-box">
+        <svg viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="8" y1="13" x2="16" y2="13"/>
+          <line x1="8" y1="17" x2="16" y2="17"/>
+        </svg>
+      </div>
+      <span class="label">SOUL</span>
+      <svg class="star" viewBox="0 0 24 24">
+        <path d="M12 1 L14.2 9.8 L23 12 L14.2 14.2 L12 23 L9.8 14.2 L1 12 L9.8 9.8 Z"/>
+      </svg>
+    </div>
+
+    <div class="card system">
+      <div class="icon-box">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3.5"/>
+          <rect x="6" y="6" width="12" height="12" rx="2.5"/>
+          <line x1="12" y1="2.5" x2="12" y2="6"/>
+          <line x1="12" y1="18" x2="12" y2="21.5"/>
+          <line x1="2.5" y1="12" x2="6" y2="12"/>
+          <line x1="18" y1="12" x2="21.5" y2="12"/>
+        </svg>
+      </div>
+      <span class="label">SYSTEM</span>
+      <svg class="star" viewBox="0 0 24 24">
+        <path d="M12 1 L14.2 9.8 L23 12 L14.2 14.2 L12 23 L9.8 14.2 L1 12 L9.8 9.8 Z"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ===== AI Voice Reply Box (লুকানো) ===== -->
+  <div id="reply">গোল লোগোতে টিপ দিয়ে কথা বলুন</div>
+
+  <div class="page-overlay" id="page-dashboard"></div>
+  <div class="page-overlay" id="page-neural"></div>
+  <div class="page-overlay" id="page-settings"></div>
+  <div class="page-overlay" id="page-profile"></div>
+  <div class="page-overlay" id="page-voice"></div>
+  <div class="page-overlay" id="page-network"></div>
+  <div class="page-overlay" id="page-storage"></div>
+  <div class="page-overlay" id="page-security"></div>
+  <div class="page-overlay" id="page-about"></div>
+
+  <div class="global-edge-hint">›</div>
+
+  <!-- ===== Model List (নতুন অর্ডার) ===== -->
+  <script>
+  window.NOVA_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+  </script>
+
+  <!-- ===== Fetch Patcher (Fast Models + 15s Timeout Fallback) ===== -->
+  <script>
+  (function () {
+    if (typeof window.fetch !== 'function') return;
+    if (window.__novaFetchPatched) return;
+    window.__novaFetchPatched = true;
+
+    const MODELS = (Array.isArray(window.NOVA_MODELS) && window.NOVA_MODELS.length)
+      ? window.NOVA_MODELS.slice()
+      : ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+
+    const TIMEOUT_MS = 15000;
+    const FALLBACK_STATUS = [404, 429, 500, 502, 503, 504];
+    const MODEL_PATH_RE = /(models\/)([^:\/?#]+)/i;
+
+    const realFetch = window.fetch.bind(window);
+
+    function makeAbortError() {
+      try { return new DOMException('Aborted', 'AbortError'); }
+      catch (e) { const err = new Error('Aborted'); err.name = 'AbortError'; return err; }
+    }
+
+    function timeoutResponse() {
+      return new Response(
+        JSON.stringify({ error: { message: 'সার্ভার থেকে সাড়া পাওয়া যায়নি, ইন্টারনেট দেখুন' } }),
+        { status: 504, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
+    function normalize(input, init) {
+      if (typeof input === 'string') return { url: input, init: init || {} };
+      if (typeof URL !== 'undefined' && input instanceof URL) return { url: input.toString(), init: init || {} };
+      if (typeof Request !== 'undefined' && input instanceof Request) {
+        return { url: input.url, init: init || {}, request: input };
+      }
+      return null;
+    }
+
+    async function attempt(url, init, request, externalSignal) {
+      const ctrl = new AbortController();
+      let timedOut = false;
+
+      const onExternalAbort = () => ctrl.abort();
+      if (externalSignal) {
+        if (externalSignal.aborted) throw makeAbortError();
+        externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+      }
+
+      const timer = setTimeout(() => { timedOut = true; ctrl.abort(); }, TIMEOUT_MS);
+
+      try {
+        const opts = { ...init, signal: ctrl.signal };
+        if (request) {
+          const req = new Request(url, request.clone());
+          return await realFetch(req, opts);
+        }
+        return await realFetch(url, opts);
+      } finally {
+        clearTimeout(timer);
+        if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
+      }
+    }
+
+    window.fetch = async function (input, init) {
+      let norm;
+      try { norm = normalize(input, init); } catch (e) { norm = null; }
+
+      const urlStr = norm ? norm.url : String(input);
+      if (!urlStr || !urlStr.includes('generativelanguage') || !MODEL_PATH_RE.test(urlStr)) {
+        return realFetch(input, init);
+      }
+
+      const externalSignal = (init && init.signal) || (norm && norm.request && norm.request.signal) || null;
+      if (externalSignal && externalSignal.aborted) throw makeAbortError();
+
+      let lastRes = null;
+
+      for (const model of MODELS) {
+        if (externalSignal && externalSignal.aborted) throw makeAbortError();
+
+        const targetUrl = urlStr.replace(MODEL_PATH_RE, `$1${model}`);
+
+        try {
+          const res = await attempt(targetUrl, norm ? norm.init : (init || {}), norm && norm.request, externalSignal);
+
+          if (!FALLBACK_STATUS.includes(res.status)) return res;
+
+          lastRes = res;
+        } catch (e) {
+          if (e && e.name === 'AbortError') {
+            if (externalSignal && externalSignal.aborted) throw e;
+            continue;
+          }
+          continue;
+        }
+      }
+
+      if (lastRes) return lastRes;
+      return timeoutResponse();
+    };
+  })();
+  </script>
+
+  <!-- ===== Sweet / Romantic System Instruction + Female Voice (নতুন টেক্সট) ===== -->
+  <script>
+  (function () {
+    // মিষ্টি ও নরম কথার ধরন
+    const realFetch = window.fetch.bind(window);
+    window.fetch = function (url, options) {
+      if (String(url).includes('generativelanguage') && options && options.body) {
+        const data = JSON.parse(options.body);
+        data.systemInstruction = { parts: [{ text:
+          'তুমি নোভা, নরম ও মিষ্টি স্বভাবের নারী সহকারী। আগে সঠিক ও প্রাসঙ্গিক উত্তর দাও, তারপর চাইলে অল্প একটু আদুরে ভঙ্গি রাখো। পরিষ্কার চলিত বাংলায় এক থেকে তিন বাক্যে বলো। কথা বুঝতে না পারলে বা নিশ্চিত না হলে বানিয়ে বলবে না, আবার জিজ্ঞেস করবে। কোনো মার্কডাউন বা ইমোজি দেবে না।' }] };
+        options = { ...options, body: JSON.stringify(data) };
+      }
+      return realFetch(url, options);
+    };
+
+    // মেয়েলি কণ্ঠ
+    if (!window.speechSynthesis) return;
+    const realSpeak = speechSynthesis.speak.bind(speechSynthesis);
+    speechSynthesis.speak = function (u) {
+      const female = speechSynthesis.getVoices()
+        .find(v => /^bn/i.test(v.lang) && /female|nabanita|tanishaa/i.test(v.name));
+      if (female) u.voice = female;
+      u.pitch = 1.3;
+      u.rate = 0.92;
+      realSpeak(u);
+    };
+  })();
+  </script>
+
+  <!-- ===== MAIN SCRIPT ===== -->
+  <script>
+    const menuBtn = document.getElementById('menuBtn');
+    const sidePanel = document.getElementById('sidePanel');
+    const pageOverlays = document.querySelectorAll('.page-overlay');
+
+    var panelOpen = false;
+    var activePage = null;
+
+    function updateMenuBtn() {
+      menuBtn.classList.toggle('hidden', panelOpen || activePage !== null);
+      menuBtn.setAttribute('aria-expanded', panelOpen ? 'true' : 'false');
+    }
+
+    function setPanel(open) {
+      panelOpen = open;
+      sidePanel.classList.toggle('open', open);
+      updateMenuBtn();
+    }
+
+    function openPage(id) {
+      pageOverlays.forEach(p => p.classList.remove('open'));
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('open');
+      el.scrollTop = 0;
+      activePage = id;
+      setPanel(false);
+      document.body.classList.add('page-open');
+      updateMenuBtn();
+    }
+
+    function closePage() {
+      if (activePage === null) return false;
+      const el = document.getElementById(activePage);
+      if (el) el.classList.remove('open');
+      activePage = null;
+      document.body.classList.remove('page-open');
+      updateMenuBtn();
+      return true;
+    }
+
+    menuBtn.addEventListener('click', () => setPanel(!panelOpen));
+    menuBtn.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        setPanel(!panelOpen);
+      }
+    });
+
+    document.querySelectorAll('.panel-item[data-page]').forEach(item => {
+      item.addEventListener('click', (e) => {
+        e.preventDefault();
+        openPage(item.dataset.page);
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!closePage()) setPanel(false);
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (panelOpen && !sidePanel.contains(e.target) && !menuBtn.contains(e.target)) {
+        setPanel(false);
+      }
+    });
+
+    (function () {
+      const EDGE = 30;
+      const THRESHOLD = 90;
+      let startX = 0, startY = 0, tracking = false;
+
+      function begin(x, y) {
+        if (activePage !== null && x <= EDGE) {
+          tracking = true;
+          startX = x;
+          startY = y;
+        }
+      }
+      function move(x, y) {
+        if (!tracking) return;
+        const dx = x - startX;
+        const dy = Math.abs(y - startY);
+        if (dx > THRESHOLD && dx > dy * 1.4) {
+          tracking = false;
+          closePage();
+        }
+      }
+      function end() { tracking = false; }
+
+      document.addEventListener('touchstart', e => {
+        const t = e.touches[0];
+        begin(t.clientX, t.clientY);
+      }, { passive: true });
+      document.addEventListener('touchmove', e => {
+        const t = e.touches[0];
+        move(t.clientX, t.clientY);
+      }, { passive: true });
+      document.addEventListener('touchend', end, { passive: true });
+
+      document.addEventListener('mousedown', e => begin(e.clientX, e.clientY));
+      document.addEventListener('mousemove', e => move(e.clientX, e.clientY));
+      document.addEventListener('mouseup', end);
+    })();
+  </script>
+
+  <!-- ===== স্লাইডিং মেনু + সোজা কানেক্টর ===== -->
+  <script>
+  (function () {
+    const stage = document.createElement('div');
+    stage.id = 'homeStage';
+    document.body.insertBefore(stage, document.body.firstChild);
+    ['.nova-brand', '.ice-logo', '.menu-box', '.connectors', '.orbit-svg', '.big-circle', '.menu', '#reply']
+      .forEach(s => {
+        const el = document.querySelector(s);
+        if (el) stage.appendChild(el);
+      });
+
+    function updateConnectors() {
+      const cards = document.querySelectorAll('.menu .card');
+      const circle = document.querySelector('.big-circle');
+      const svg = document.querySelector('.connectors');
+      if (!cards.length || !circle || !svg) return;
+
+      const sRect = stage.getBoundingClientRect();
+      const cRect = circle.getBoundingClientRect();
+
+      const cx = (cRect.left - sRect.left) + cRect.width / 2;
+      const cy = (cRect.top  - sRect.top)  + cRect.height / 2;
+      const R  = cRect.width / 2;
+
+      const paths = svg.querySelectorAll('path');
+
+      const targetYs = [
+        cy - R * 0.62,
+        cy - R * 0.18,
+        cy + R * 0.18,
+        cy + R * 0.62
+      ];
+
+      cards.forEach((card, i) => {
+        const r = card.getBoundingClientRect();
+        const x1 = (r.right - sRect.left) + 5;
+        const y1 = (r.top - sRect.top) + r.height / 2;
+
+        const y2 = targetYs[i] !== undefined ? targetYs[i] : y1;
+        const dy = y2 - cy;
+        const dx = Math.sqrt(Math.max(0, R * R - dy * dy));
+        const x2 = cx - dx - 3;
+        const xm = x1 + 22;
+
+        const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} ` +
+                  `L ${xm.toFixed(1)} ${y1.toFixed(1)} ` +
+                  `L ${xm.toFixed(1)} ${y2.toFixed(1)} ` +
+                  `L ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+
+        if (paths[i]) paths[i].setAttribute('d', d);
+      });
+    }
+
+    updateConnectors();
+    window.addEventListener('resize', updateConnectors);
+    window.addEventListener('load', updateConnectors);
+    requestAnimationFrame(updateConnectors);
+    setTimeout(updateConnectors, 120);
+
+    new MutationObserver(() => stage.classList.toggle('pushed', panelOpen))
+      .observe(sidePanel, { attributes: true, attributeFilter: ['class'] });
+
+    let x0, y0, t0, wasOpen, mode, pos;
+    const width = () => sidePanel.offsetWidth;
+
+    document.addEventListener('touchstart', e => {
+      x0 = e.touches[0].clientX;
+      y0 = e.touches[0].clientY;
+      t0 = Date.now();
+      wasOpen = panelOpen;
+      mode = activePage === null ? '' : 'skip';
+    }, { passive: true });
+
+    document.addEventListener('touchmove', e => {
+      if (mode === 'skip') return;
+      const dx = e.touches[0].clientX - x0;
+      const dy = e.touches[0].clientY - y0;
+      if (!mode) {
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+        const sideways = Math.abs(dx) > Math.abs(dy);
+        mode = sideways && (wasOpen ? dx > 0 : dx < 0) ? 'drag' : 'skip';
+        if (mode === 'skip') return;
+      }
+      const base = wasOpen ? width() : 0;
+      pos = Math.max(0, Math.min(width(), base - dx));
+      stage.style.transition = sidePanel.style.transition = 'none';
+      stage.style.transform = `translateX(${-pos}px)`;
+      sidePanel.style.transform = `translateX(${width() - pos}px)`;
+    }, { passive: true });
+
+    function release() {
+      if (mode !== 'drag') return;
+      const base = wasOpen ? width() : 0;
+      const moved = pos - base;
+      const flick = Math.abs(moved) > 40 && Date.now() - t0 < 250;
+      const change = flick || Math.abs(moved) > width() / 3;
+      stage.style.transition = sidePanel.style.transition = '';
+      stage.style.transform = sidePanel.style.transform = '';
+      setPanel(change ? !wasOpen : wasOpen);
+      mode = 'skip';
+    }
+    document.addEventListener('touchend', release);
+    document.addEventListener('touchcancel', release);
+  })();
+  </script>
+
+  <!-- ===== Aurora Voice Visualizer ===== -->
+  <script>
+  (function () {
+    const circle = document.querySelector('.big-circle');
+    if (!circle) return;
+
+    const SIZE = 300;
+    const R    = SIZE / 2;
+
+    const c = document.createElement('canvas');
+    c.id = 'aurora';
+    c.width = c.height = SIZE;
+    circle.appendChild(c);
+
+    const g = c.getContext('2d');
+
+    let listening = false;
+    let speaking  = false;
+    let v = 0.25;
+
+    window.setListening = function (on) { listening = !!on; };
+    window.getListening = function () { return listening; };
+    window.setSpeaking  = function (on) { speaking  = !!on; };
+    window.getSpeaking  = function () { return speaking; };
+
+    circle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (typeof window.toggleVoice === 'function') window.toggleVoice();
+    });
+    circle.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (typeof window.toggleVoice === 'function') window.toggleVoice();
+      }
+    });
+
+    function draw(ms) {
+      const t = ms / 1000;
+      const target = (listening || speaking) ? 1 : 0.25;
+      v += (target - v) * 0.07;
+
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.clearRect(0, 0, SIZE, SIZE);
+      g.setTransform(1, 0, 0, 1, R, R);
+      g.globalCompositeOperation = 'lighter';
+
+      for (let k = 0; k < 18; k++) {
+        g.beginPath();
+        for (let i = 0; i <= 90; i++) {
+          const a   = (i / 90) * Math.PI * 2;
+          const rad = 60 + k * 2
+                    + Math.sin(a * 3 + t * 2 + k * 0.25) * 22 * v;
+          const x = Math.cos(a) * rad;
+          const y = Math.sin(a) * rad;
+          if (i === 0) g.moveTo(x, y);
+          else         g.lineTo(x, y);
+        }
+        g.closePath();
+        g.strokeStyle = `hsla(${170 + k * 8}, 100%, 65%, 0.55)`;
+        g.lineWidth   = 2;
+        g.stroke();
+      }
+
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  })();
+  </script>
+
+  <!-- ===== ICE SNOW (toggle) ===== -->
+  <script>
+  (function () {
+    const btn = document.getElementById('iceBtn');
+    if (!btn) return;
+
+    const c = document.createElement('canvas');
+    c.id = 'snowLayer';
+    document.body.appendChild(c);
+    const g = c.getContext('2d');
+
+    let W = 0, H = 0, DPR = 1;
+    function resize() {
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      c.width  = Math.floor(W * DPR);
+      c.height = Math.floor(H * DPR);
+      c.style.width  = W + 'px';
+      c.style.height = H + 'px';
+      g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const flakes = [];
+    let active = false;
+    let rafId = 0;
+    const MAX_FLAKES = 55;
+
+    function makeFlake(spreadAcross) {
+      const r = 2.5 + Math.random() * 3.5;
+      return {
+        x: Math.random() * W,
+        y: spreadAcross ? Math.random() * H : -20 - Math.random() * 40,
+        r: r,
+        vy: 1.2 + Math.random() * 1.5,
+        vx: (Math.random() - 0.5) * 0.45,
+        drift: Math.random() * Math.PI * 2,
+        driftSpeed: 0.005 + Math.random() * 0.012,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.008,
+        alpha: 0.35 + Math.random() * 0.45
+      };
+    }
+
+    function drawFlake(f) {
+      const r = f.r;
+      g.save();
+      g.translate(f.x, f.y);
+      g.rotate(f.rot);
+
+      g.beginPath();
+      g.moveTo(-r, 0); g.lineTo(r, 0);
+      g.moveTo(0, -r); g.lineTo(0, r);
+      g.moveTo(r * 0.66, -r * 0.33); g.lineTo(r * 0.33, 0); g.lineTo(r * 0.66, r * 0.33);
+      g.moveTo(-r * 0.66, -r * 0.33); g.lineTo(-r * 0.33, 0); g.lineTo(-r * 0.66, r * 0.33);
+      g.moveTo(-r * 0.33, -r * 0.66); g.lineTo(0, -r * 0.33); g.lineTo(r * 0.33, -r * 0.66);
+      g.moveTo(-r * 0.33, r * 0.66); g.lineTo(0, r * 0.33); g.lineTo(r * 0.33, r * 0.66);
+
+      g.strokeStyle = `rgba(255,255,255,${f.alpha})`;
+      g.lineWidth = Math.max(0.6, r * 0.14);
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.shadowColor = 'rgba(200,245,255,0.7)';
+      g.shadowBlur = 3;
+      g.stroke();
+      g.restore();
+    }
+
+    function frame() {
+      rafId = 0;
+      g.clearRect(0, 0, W, H);
+
+      if (active && flakes.length < MAX_FLAKES && Math.random() < 0.35) {
+        flakes.push(makeFlake(false));
+      }
+
+      for (let i = flakes.length - 1; i >= 0; i--) {
+        const f = flakes[i];
+        f.drift += f.driftSpeed;
+        f.x += f.vx + Math.sin(f.drift) * 0.35;
+        f.rot += f.rotSpeed;
+        f.y += f.vy;
+
+        if (f.y - f.r * 1.2 > H || f.x < -60 || f.x > W + 60) {
+          flakes.splice(i, 1);
+          continue;
+        }
+        drawFlake(f);
+      }
+
+      if (active || flakes.length > 0) {
+        rafId = requestAnimationFrame(frame);
+      }
+    }
+
+    function startSnow() {
+      active = true;
+      btn.classList.add('active');
+      for (let i = 0; i < 18; i++) flakes.push(makeFlake(true));
+      if (!rafId) rafId = requestAnimationFrame(frame);
+    }
+
+    function stopSnow() {
+      active = false;
+      btn.classList.remove('active');
+    }
+
+    function toggleSnow() {
+      if (active) stopSnow();
+      else startSnow();
+    }
+
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      toggleSnow();
+    });
+
+    btn.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleSnow();
+      }
+    });
+  })();
+  </script>
+
+  <!-- ===== AI ভয়েস অ্যাসিস্ট্যান্ট (Gemini) ===== -->
+  <script>
+  (function () {
+    const logo = document.getElementById('voiceLogo');
+    const out  = document.getElementById('reply');
+    const SR   = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const chat = [];
+
+    let busy = false;
+    let listening = false;
+    let recognition = null;
+    let abortCtrl = null;
+    let chosenVoice = null;
+
+    const setListening = on => window.setListening && window.setListening(on);
+    const setSpeaking  = on => window.setSpeaking  && window.setSpeaking(on);
+    const talking      = on => setSpeaking(!!on);
+
+    function pickVoice() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = speechSynthesis.getVoices();
+      if (!voices.length) return;
+      chosenVoice =
+        voices.find(v => /^bn/i.test(v.lang) && /female|woman|মহিলা|samantha|zira|heera|swara|kalpana|lekha|aditi/i.test(v.name)) ||
+        voices.find(v => /^bn/i.test(v.lang)) ||
+        voices.find(v => /^(hi|en-IN)/i.test(v.lang)) ||
+        voices[0];
+    }
+    if ('speechSynthesis' in window) {
+      pickVoice();
+      speechSynthesis.onvoiceschanged = pickVoice;
+    }
+
+    function say(text) {
+      out.textContent = text;
+      if (!window.speechSynthesis) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = (chosenVoice && chosenVoice.lang) ? chosenVoice.lang : 'bn-BD';
+      if (chosenVoice) u.voice = chosenVoice;
+      u.pitch = 1.0;
+      u.rate  = 1.0;
+      u.onstart = () => {
+        talking(true);
+        logo.classList.add('voice-on');
+      };
+      u.onend = u.onerror = () => {
+        talking(false);
+        logo.classList.remove('voice-on');
+      };
+      speechSynthesis.speak(u);
+    }
+
+    function getKey() {
+      let key = localStorage.getItem('gkey');
+      if (!key) {
+        key = (prompt('আপনার Gemini API Key দিন') || '').trim();
+        if (key) localStorage.setItem('gkey', key);
+      }
+      return key;
+    }
+
+    function stopAll() {
+      if (abortCtrl) { try { abortCtrl.abort(); } catch (e) {} abortCtrl = null; }
+      if (recognition) { try { recognition.stop(); } catch (e) {} recognition = null; }
+      if (window.speechSynthesis) speechSynthesis.cancel();
+      setListening(false);
+      talking(false);
+      logo.classList.remove('voice-on');
+      busy = false;
+      listening = false;
+    }
+
+    async function ask(q, key) {
+      busy = true;
+      out.textContent = 'ভাবছি…';
+      chat.push({ role: 'user', parts: [{ text: q }] });
+
+      const controller = new AbortController();
+      abortCtrl = controller;
+
+      const payload = {
+        contents: chat.slice(-9)
+      };
+
+      try {
+        const res = await fetch(
+          'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': key
+            },
+            body: JSON.stringify(payload),
+            signal: controller.signal
+          }
+        );
+
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          if ([400, 401, 403].includes(res.status)) {
+            localStorage.removeItem('gkey');
+          }
+          const msg = (data && data.error && data.error.message) || res.statusText || 'API Error';
+          throw new Error(msg);
+        }
+
+        const parts = (data.candidates && data.candidates[0] &&
+                       data.candidates[0].content &&
+                       data.candidates[0].content.parts) || [];
+
+        let answer = parts.map(p => p.text || '').join('')
+          .replace(/[*#`_~>]/g, '')
+          .replace(/\n+/g, ' ')
+          .trim();
+
+        if (!answer) answer = 'উত্তর পাওয়া যায়নি।';
+
+        chat.push({ role: 'model', parts: [{ text: answer }] });
+        say(answer);
+      } catch (e) {
+        chat.pop();
+        if (e.name === 'AbortError') {
+          out.textContent = 'বাতিল করা হয়েছে';
+        } else {
+          out.textContent = 'সমস্যা হয়েছে: ' + e.message;
+        }
+      }
+
+      busy = false;
+      abortCtrl = null;
+    }
+
+    function startListening() {
+      stopAll();
+
+      if (!SR) return say('এই ব্রাউজারে ভয়েস চলে না, Chrome ব্যবহার করুন');
+
+      const key = getKey();
+      if (!key) {
+        out.textContent = 'API Key ছাড়া ভয়েস চলবে না';
+        return;
+      }
+
+      const r = new SR();
+      recognition = r;
+      r.lang = 'bn-BD';
+      r.continuous = false;
+      r.interimResults = false;
+      r.maxAlternatives = 1;
+
+      r.onstart = () => {
+        busy = true;
+        listening = true;
+        setListening(true);
+        logo.classList.add('voice-on');
+        out.textContent = 'শুনছি…';
+      };
+
+      r.onresult = e => {
+        const q = e.results[0][0].transcript;
+        listening = false;
+        setListening(false);
+        r.onend = null;
+        if (!q || !q.trim()) {
+          busy = false;
+          out.textContent = 'শুনতে পাইনি, আবার বলুন';
+          return;
+        }
+        ask(q, key);
+      };
+
+      r.onerror = e => {
+        listening = false;
+        setListening(false);
+        busy = false;
+        logo.classList.remove('voice-on');
+        if (e.error === 'no-speech') out.textContent = 'শুনতে পাইনি, আবার বলুন';
+        else if (e.error === 'not-allowed') out.textContent = 'মাইক্রোফোনের অনুমতি দিন';
+        else if (e.error !== 'aborted') out.textContent = 'সমস্যা: ' + e.error;
+      };
+
+      r.onend = () => {
+        listening = false;
+        setListening(false);
+        if (!busy) logo.classList.remove('voice-on');
+        if (out.textContent === 'শুনছি…') {
+          busy = false;
+          logo.classList.remove('voice-on');
+          out.textContent = 'গোল লোগোতে টিপ দিয়ে কথা বলুন';
+        }
+      };
+
+      try { r.start(); } catch (e) { busy = false; }
+    }
+
+    window.startVoice  = startListening;
+    window.stopVoice   = stopAll;
+    window.isVoiceMode = () => busy || listening || (window.speechSynthesis && speechSynthesis.speaking);
+  })();
+
+  /* ===== Continuous conversation toggle (auto-restart) ===== */
+  (function () {
+    const box = document.getElementById('reply');
+    let on = false, idle = 0;
+
+    function turnOff() {
+      on = false;
+      window.stopVoice();
+    }
+
+    window.toggleVoice = function () {
+      if (on) {
+        turnOff();
+        box.textContent = 'গোল লোগোতে টিপ দিয়ে কথা বলুন';
+      } else {
+        on = true;
+        idle = 0;
+        window.startVoice();
+      }
+    };
+
+    setInterval(function () {
+      if (!on) return;
+      if (box.textContent.startsWith('সমস্যা') || box.textContent.includes('অনুমতি') || !localStorage.getItem('gkey')) {
+        on = false;
+        return;
+      }
+      const talking = window.isVoiceMode() || (window.speechSynthesis && speechSynthesis.pending);
+      idle = talking || document.hidden ? 0 : idle + 1;
+      if (idle >= 2) {
+        idle = 0;
+        window.startVoice();
+      }
+    }, 700);
+  })();
+  </script>
+
+</body>
+</html>
